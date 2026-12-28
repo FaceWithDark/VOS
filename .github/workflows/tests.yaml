@@ -82,6 +82,14 @@ jobs:
           fi
           composer test:integration
 
+      - name: Run the multitenancy suite
+        run: |
+          if [ -z "$(find tests/Multitenancy -name '*Test.php' -print -quit 2>/dev/null)" ]; then
+            echo "::notice::No tests found in tests/Multitenancy; skipping the multitenancy suite."
+            exit 0
+          fi
+          composer test:multitenancy
+
       - name: Build the Tailwind assets
         run: php bin/console tailwind:build
 
