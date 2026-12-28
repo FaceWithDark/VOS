@@ -82,6 +82,16 @@ class RoleAbstractTest extends TestCase
 		);
 	}
 
+	/** Covers: test defaults status and update on. */
+	#[Test]
+	public function testDefaultsStatusAndUpdateOn(): void
+	{
+		$subject = $this->createSubject();
+
+		self::assertTrue($subject->getStatus());
+		self::assertNull($subject->getUpdateOn());
+	}
+
 	/** Covers: test set create on is fluent and stores value. */
 	#[Test]
 	public function testSetCreateOnIsFluentAndStoresValue(): void
@@ -117,6 +127,19 @@ class RoleAbstractTest extends TestCase
 			3,
 			$subject->getId(),
 		);
+	}
+
+	/** Covers: test status and update on setters are fluent and store values. */
+	#[Test]
+	public function testStatusAndUpdateOnSettersAreFluentAndStoreValues(): void
+	{
+		$subject  = $this->createSubject();
+		$updateOn = new DateTimeImmutable(datetime: '2026-01-01T00:00:00+00:00');
+
+		self::assertSame($subject, $subject->setStatus(status: false));
+		self::assertFalse($subject->getStatus());
+		self::assertSame($subject, $subject->setUpdateOn(updateOn: $updateOn));
+		self::assertSame($updateOn, $subject->getUpdateOn());
 	}
 
 	/** Covers: create subject. */
