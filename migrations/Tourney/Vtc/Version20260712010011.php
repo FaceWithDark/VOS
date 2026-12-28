@@ -13,65 +13,31 @@ use Doctrine\Migrations\AbstractMigration;
 
 
 /// --- Type hint namespaces --- ///
-use const SORT_REGULAR;
 use function array_keys;
-use function ksort;
 use function sprintf;
 
 
 /// --- Internal namespaces --- ///
 
 
+
 // @mago-format-ignore-end
 final class Version20260712010011 extends AbstractMigration
 {
-	/** Name. */
-	private string $name = 'VTC';
 	/** Schemas. */
-	private array $schemas = [];
-	/** Statement. */
-	private string $statement = '';
-
-	/** Initialises the instance. */
-	public function __construct()
-	{
-		for ($iteration = 1; $iteration <= 3; ++$iteration) {
-			$schemaName = sprintf(
-				'%s_%s%d',
-				$this->name,
-				$this->name,
-				$iteration,
-			);
-
-			$constraintName = sprintf(
-				'%s%d',
-				$this->name,
-				$iteration,
-			);
-
-			$this->schemas[$schemaName] = $constraintName;
-		}
-
-		/*
-		 * Give the final array a sort so that the hard-coded value get placed in
-		 * the right order
-		 */
-		ksort(
-			$this->schemas,
-			SORT_REGULAR,
-		);
-	}
+	private array $schemas = [
+		'vtc1_tenant' => 'VTC1',
+		'vtc2_tenant' => 'VTC2',
+		'vtc3_tenant' => 'VTC3',
+	];
 
 	/** Reverts the migration. */
 	public function down(Schema $schema): void
 	{
-		// We only need the key part of the assoc array here
 		foreach (array_keys(array: $this->schemas) as $tourneySchema) {
-			$this->statement = <<<SQL
+			$this->addSql(sql: <<<SQL
 				DROP TABLE IF EXISTS {$tourneySchema}.mods CASCADE;
-				SQL;
-
-			$this->addSql(sql: $this->statement);
+				SQL);
 		}
 	}
 
@@ -79,41 +45,33 @@ final class Version20260712010011 extends AbstractMigration
 	public function getDescription(): string
 	{
 		return sprintf(
-			'Create `mods` tables across all iteration schemas for registered %s tournament.',
-			$this->name,
+			'Create `mods` tables across all tenant schemas for registered %s tournaments.',
+			'VTC',
 		);
 	}
 
 	/** Applies the migration. */
 	public function up(Schema $schema): void
 	{
-		// This table need to be created in each iteration schema first
-		foreach ($this->schemas as $tourneySchema => $tourneyConstraint) {
-			$this->statement = <<<SQL
+		foreach (array_keys(array: $this->schemas) as $tourneySchema) {
+			$this->addSql(sql: <<<SQL
 				CREATE TABLE IF NOT EXISTS {$tourneySchema}.mods (
-					id INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL,
-					name VARCHAR(5) NOT NULL,
+					id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY,
+					name TEXT NOT NULL,
 					description TEXT DEFAULT NULL,
-					create_on TIMESTAMP(0) WITH TIME ZONE NOT NULL,
-					CONSTRAINT PK_{$tourneyConstraint}_MOD_ID PRIMARY KEY (id)
+					status BOOLEAN NOT NULL DEFAULT TRUE,
+					create_on TIMESTAMP(0) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+					update_on TIMESTAMP(0) WITH TIME ZONE DEFAULT NULL,
+					CONSTRAINT PK_MOD_ID PRIMARY KEY (id),
+					CONSTRAINT UK_MOD_NAME UNIQUE (name)
 				)
-				SQL;
-
-			$this->addSql(sql: $this->statement);
+				SQL);
 		}
 
-		// Then we can add comment on it since they're existed now
-
-		// We only need the key part of the assoc array here
 		foreach (array_keys(array: $this->schemas) as $tourneySchema) {
-			$this->statement = <<<SQL
-				COMMENT ON TABLE
-					{$tourneySchema}.mods
-				IS
-					'storing mods definition used in a mappool within any registered tournaments under VOS org.'
-				SQL;
-
-			$this->addSql(sql: $this->statement);
+			$this->addSql(sql: <<<SQL
+				COMMENT ON TABLE {$tourneySchema}.mods IS 'storing mods definition used in a mappool within any registered tournaments under VOS org.'
+				SQL);
 		}
 	}
 }

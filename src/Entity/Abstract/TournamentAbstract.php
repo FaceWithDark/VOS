@@ -33,12 +33,27 @@ abstract class TournamentAbstract
 	)]
 	protected ?int $id = null;
 
+	/** Status. */
+	#[ORM\Column(
+		type: Types::BOOLEAN,
+		nullable: false,
+		options: ['default' => true],
+	)]
+	protected bool $status = true;
+
 	/** Create on. */
 	#[ORM\Column(
 		type: Types::DATETIMETZ_IMMUTABLE,
 		nullable: false,
 	)]
 	protected ?DateTimeImmutable $createOn = null;
+
+	/** Update on. */
+	#[ORM\Column(
+		type: Types::DATETIMETZ_IMMUTABLE,
+		nullable: true,
+	)]
+	protected ?DateTimeImmutable $updateOn = null;
 
 	/** Initialises the instance. */
 	public function __construct()
@@ -61,6 +76,18 @@ abstract class TournamentAbstract
 		return $this->id;
 	}
 
+	/** Get status. */
+	public function getStatus(): bool
+	{
+		return $this->status;
+	}
+
+	/** Get update on. */
+	public function getUpdateOn(): ?DateTimeImmutable
+	{
+		return $this->updateOn;
+	}
+
 	/** Set create on. */
 	public function setCreateOn(DateTimeImmutable $createOn): static
 	{
@@ -73,6 +100,22 @@ abstract class TournamentAbstract
 	public function setId(int $id): static
 	{
 		$this->id = $id;
+
+		return $this;
+	}
+
+	/** Set status. */
+	public function setStatus(bool $status): static
+	{
+		$this->status = $status;
+
+		return $this;
+	}
+
+	/** Set update on. */
+	public function setUpdateOn(?DateTimeImmutable $updateOn): static
+	{
+		$this->updateOn = $updateOn;
 
 		return $this;
 	}

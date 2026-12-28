@@ -8,17 +8,14 @@ namespace App\DataFixtures\Tourney;
 
 
 /// --- Main namespaces --- ///
-use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\FixtureInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectManager;
 
 
 /// --- Type hint namespaces --- ///
-use const SORT_REGULAR;
 use DateTimeImmutable;
 use DateTimeZone;
-use function sort;
-use function sprintf;
 use Override;
 
 
@@ -27,15 +24,8 @@ use App\Entity\Tourney\Role;
 
 
 // @mago-format-ignore-end
-class RoleFixture extends Fixture
+class RoleFixture implements FixtureInterface
 {
-	/** @var list<string> */
-	private array $prefixes = [
-		'VOT',
-		'VTC',
-	];
-	/** @var list<string> */
-	private array $schemas = [];
 	/** @var array<string, string> */
 	private array $roles = [
 		'Organiser'   => 'can manage their tournament page after register with the org.',
@@ -48,59 +38,6 @@ class RoleFixture extends Fixture
 		'Player'      => 'can enrol to any registered tournaments and use tools that are within the level of permission for this role.',
 	];
 
-	/** Initialises the instance. */
-	public function __construct()
-	{
-		foreach ($this->prefixes as $prefix) {
-			if ($prefix === 'VOT') {
-				// VOT schemas (e.g., 'vot_vot6')
-				for ($iteration = 1; $iteration <= 6; ++$iteration) {
-					$this->schemas[] = sprintf(
-						'%s_%s%d',
-						$prefix,
-						$prefix,
-						$iteration,
-					);
-				}
-
-				// VOT schema have a special iteration with float-like number (e.g.,
-				// 'vot_vot5_5')
-				$this->schemas[] = sprintf(
-					'%s_%s%s',
-					$prefix,
-					$prefix,
-					'5_5',
-				);
-				continue;
-			}
-
-			if ($prefix === 'VTC') {
-				// VTC schemas (e.g., 'vtc_vtc3')
-				for ($iteration = 1; $iteration <= 3; ++$iteration) {
-					$this->schemas[] = sprintf(
-						'%s_%s%d',
-						$prefix,
-						$prefix,
-						$iteration,
-					);
-				}
-				continue;
-			}
-
-			// Do nothing
-			break;
-		}
-
-		/*
-		 * Give the final array a sort so that the hard-coded value gets placed
-		 * in the right order
-		 */
-		sort(
-			array: $this->schemas,
-			flags: SORT_REGULAR,
-		);
-	}
-
 	/** Load. */
 	#[Override]
 	public function load(ObjectManager $manager): void
@@ -111,42 +48,28 @@ class RoleFixture extends Fixture
 
 		$connection = $manager->getConnection();
 
-		foreach ($this->schemas as $tourneySchema) {
-			$connection->executeStatement(
-				sql: <<<SQL
-					SET search_path TO {$tourneySchema}
-					SQL,
-			);
-
-			$connection->executeStatement(
-				sql: <<<SQL
-					TRUNCATE TABLE roles RESTART IDENTITY CASCADE
-					SQL,
-			);
-
-			foreach ($this->roles as $tourneyRole => $tourneyDescription) {
-				$role = new Role();
-
-				$role->setName(name: $tourneyRole);
-				$role->setDescription(description: $tourneyDescription);
-				$role->setCreateOn(
-					createOn: new DateTimeImmutable(
-						datetime: 'now',
-						timezone: new DateTimeZone(timezone: 'UTC'),
-					),
-				);
-
-				$manager->persist(object: $role);
-			}
-
-			$manager->flush();
-			$manager->clear();
-		}
-
 		$connection->executeStatement(
 			sql: <<<SQL
-				SET search_path TO public
+				TRUNCATE TABLE roles RESTART IDENTITY CASCADE
 				SQL,
 		);
+
+		foreach ($this->roles as $tourneyRole => $tourneyDescription) {
+			$role = new Role();
+
+			$role->setName(name: $tourneyRole);
+			$role->setDescription(description: $tourneyDescription);
+			$role->setCreateOn(
+				createOn: new DateTimeImmutable(
+					datetime: 'now',
+					timezone: new DateTimeZone(timezone: 'UTC'),
+				),
+			);
+
+			$manager->persist(object: $role);
+		}
+
+		$manager->flush();
+		$manager->clear();
 	}
 }

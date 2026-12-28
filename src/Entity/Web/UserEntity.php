@@ -29,6 +29,18 @@ use App\Repository\Web\UserRepository;
 		'comment' => 'storing info about osu!taiko users that ARE NOT belong to any registered tournaments under VOS org.',
 	],
 )]
+#[ORM\UniqueConstraint(
+	name: 'UK_USER_NAME',
+	columns: ['name'],
+)]
+#[ORM\UniqueConstraint(
+	name: 'UK_USER_RANK',
+	columns: ['rank'],
+)]
+#[ORM\Index(
+	name: 'FKI_USER_ROLE_ID',
+	columns: ['role_id'],
+)]
 final class UserEntity extends UserAbstract
 {
 	/** Role id. */
@@ -40,7 +52,8 @@ final class UserEntity extends UserAbstract
 		name: 'role_id',
 		referencedColumnName: 'id',
 		nullable: false,
-		onDelete: 'NO ACTION',
+		onDelete: 'RESTRICT',
+		foreignKeyName: 'fk_user_role_id',
 	)]
 	private RoleEntity $roleId;
 

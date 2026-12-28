@@ -30,12 +30,15 @@ use App\Repository\Tourney\ModRepository;
 		'comment' => 'storing mods definition used in a mappool within any registered tournaments under VOS org.',
 	],
 )]
+#[ORM\UniqueConstraint(
+	name: 'UK_MOD_NAME',
+	columns: ['name'],
+)]
 final class Mod extends AbstractMod
 {
 	/** Name. */
 	#[ORM\Column(
-		type: Types::STRING,
-		length: 5,
+		type: Types::TEXT,
 		nullable: false,
 	)]
 	private string $name;
