@@ -30,23 +30,26 @@ use App\Repository\Tourney\RoleRepository;
 		'comment' => 'storing roles definition that ARE belong to one or more registered tournaments under VOS org.',
 	],
 )]
+#[ORM\UniqueConstraint(
+	name: 'UK_ROLE_NAME',
+	columns: ['name'],
+)]
 final class Role extends RoleAbstract
 {
 	/** Name. */
-	/** Name. */
 	#[ORM\Column(
-		type: Types::STRING,
-		length: 255,
+		type: Types::TEXT,
 		nullable: false,
+		options: ['default' => 'Player'],
 	)]
-	private string $name;
+	private string $name = 'Player';
 
 	/** Description. */
 	#[ORM\Column(
 		type: Types::TEXT,
 		nullable: true,
 	)]
-	private ?string $description = null;
+	private ?string $description = 'can enrol to any registered tournaments and use tools that are within the level of permission for this role.';
 
 	/**
 	 * @var Collection<int, User>

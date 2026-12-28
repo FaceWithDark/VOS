@@ -28,16 +28,28 @@ use App\Repository\Tourney\UserRepository;
 		'comment' => 'storing info about osu!taiko users that ARE belong to one or more registered tournaments under VOS org.',
 	],
 )]
+#[ORM\UniqueConstraint(
+	name: 'UK_USER_NAME',
+	columns: ['name'],
+)]
+#[ORM\UniqueConstraint(
+	name: 'UK_USER_RANK',
+	columns: ['rank'],
+)]
+#[ORM\Index(
+	name: 'FKI_USER_ROLE_ID',
+	columns: ['role_id'],
+)]
 final class User extends UserAbstract
 {
-	/** Role id. */
 	/** Role id. */
 	#[ORM\ManyToOne(inversedBy: 'users')]
 	#[ORM\JoinColumn(
 		name: 'role_id',
 		referencedColumnName: 'id',
 		nullable: false,
-		onDelete: 'NO ACTION',
+		onDelete: 'RESTRICT',
+		foreignKeyName: 'fk_user_role_id',
 	)]
 	private Role $roleId;
 

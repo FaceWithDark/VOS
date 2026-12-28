@@ -117,6 +117,8 @@ class RoleEntityTest extends TestCase
 			'can only interact with what exposed to the website.',
 			$entity->getDescription(),
 		);
+		self::assertTrue($entity->getStatus());
+		self::assertNull($entity->getUpdateOn());
 	}
 
 	/**

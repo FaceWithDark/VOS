@@ -28,6 +28,14 @@ use App\Repository\Tourney\BeatmapRepository;
 		'comment' => 'storing beatmaps information used in a mappool within any registered tournaments under VOS org.',
 	],
 )]
+#[ORM\Index(
+	name: 'FKI_BEATMAP_MOD_ID',
+	columns: ['mod_id'],
+)]
+#[ORM\Index(
+	name: 'FKI_BEATMAP_ROUND_ID',
+	columns: ['round_id'],
+)]
 final class Beatmap extends AbstractBeatmap
 {
 	/** Mod id. */
@@ -36,7 +44,8 @@ final class Beatmap extends AbstractBeatmap
 		name: 'mod_id',
 		referencedColumnName: 'id',
 		nullable: false,
-		onDelete: 'NO ACTION',
+		onDelete: 'RESTRICT',
+		foreignKeyName: 'fk_beatmap_mod_id',
 	)]
 	private Mod $modId;
 
@@ -46,7 +55,8 @@ final class Beatmap extends AbstractBeatmap
 		name: 'round_id',
 		referencedColumnName: 'id',
 		nullable: false,
-		onDelete: 'NO ACTION',
+		onDelete: 'RESTRICT',
+		foreignKeyName: 'fk_beatmap_round_id',
 	)]
 	private Round $roundId;
 

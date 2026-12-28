@@ -7,6 +7,7 @@ This directory holds every automated test in the project. Each suite has its own
 | `unit` | `tests/Unit` | [**Unit Test Guide**](./UNIT-TEST.md) | DTOs, entities, repositories, validators, state processors & providers |
 | `application` | `tests/Application` | [**Application Test Guide**](./APPLICATION-TEST.md) | Functional HTTP tests that boot the Symfony kernel (`WebTestCase`) |
 | `integration` | `tests/Integration` | [**Integration Test Guide**](./INTEGRATION-TEST.md) | Reserved for tests that need the real database/services |
+| `multitenancy` | `tests/Multitenancy` | [**Multitenancy Test Guide**](./MULTITENANCY-TEST.md) | Database-backed multitenancy schema, fixture, and tenant `search_path` tests |
 
 
 The suites and their paths are declared in [`phpunit.dist.xml`](../../phpunit.dist.xml).
@@ -33,6 +34,7 @@ composer test
 composer test:unit
 composer test:application
 composer test:integration
+composer test:multitenancy
 
 # Run a single file, or filter by class/method name (note the `--`)
 composer test:unit -- tests/Unit/Entity/Web/UserEntityTest.php

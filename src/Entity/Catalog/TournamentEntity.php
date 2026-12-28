@@ -27,9 +27,12 @@ use App\Repository\Catalog\TournamentRepository;
 	schema: 'vos_catalog',
 	options: ['comment' => 'storing any registered tournaments under VOS org.'],
 )]
+#[ORM\UniqueConstraint(
+	name: 'UK_TOURNAMENT_NAME',
+	columns: ['name'],
+)]
 final class TournamentEntity extends TournamentAbstract
 {
-	/** Name. */
 	/** Name. */
 	#[ORM\Column(
 		type: Types::TEXT,
@@ -44,6 +47,15 @@ final class TournamentEntity extends TournamentAbstract
 	)]
 	private ?string $description = null;
 
+	/** Tenant mode. */
+	#[ORM\Column(
+		type: Types::STRING,
+		length: 20,
+		nullable: false,
+		options: ['default' => 'internal'],
+	)]
+	private string $tenantMode = 'internal';
+
 	/** Describes the migration. */
 	public function getDescription(): ?string
 	{
@@ -54,6 +66,12 @@ final class TournamentEntity extends TournamentAbstract
 	public function getName(): string
 	{
 		return $this->name;
+	}
+
+	/** Get tenant mode. */
+	public function getTenantMode(): string
+	{
+		return $this->tenantMode;
 	}
 
 	/** Set description. */
@@ -68,6 +86,14 @@ final class TournamentEntity extends TournamentAbstract
 	public function setName(string $name): static
 	{
 		$this->name = $name;
+
+		return $this;
+	}
+
+	/** Set tenant mode. */
+	public function setTenantMode(string $tenantMode): static
+	{
+		$this->tenantMode = $tenantMode;
 
 		return $this;
 	}

@@ -103,6 +103,10 @@
             "@putenv XDEBUG_MODE=coverage",
             "phpunit --testsuite integration"
         ],
+        "test:multitenancy": [
+            "@putenv XDEBUG_MODE=coverage",
+            "phpunit --testsuite multitenancy"
+        ],
         "test:unit": [
             "@putenv XDEBUG_MODE=coverage",
             "phpunit --testsuite unit"

@@ -10,11 +10,18 @@ doctrine:
     dbname: "%env(DB_NAME)%"
     server_version: "%env(DB_SERVER_VERSION)%"
     charset: "%env(DB_CHARSET)%"
+    schema_filter: '~^(?!vot|vtc)(?!.*messenger_messages$)~'
 
     profiling_collect_backtrace: "%kernel.debug%"
 
   orm:
     validate_xml_mapping: true
+    schema_ignore_classes:
+      - App\Entity\Tourney\Beatmap
+      - App\Entity\Tourney\Mod
+      - App\Entity\Tourney\Role
+      - App\Entity\Tourney\Round
+      - App\Entity\Tourney\User
     naming_strategy: doctrine.orm.naming_strategy.underscore
     identity_generation_preferences:
       Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity

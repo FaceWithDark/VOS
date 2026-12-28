@@ -28,13 +28,15 @@ use App\Repository\Tourney\RoundRepository;
 	name: '`rounds`',
 	options: ['comment' => 'storing rounds definition for any registered tournaments under VOS org.'],
 )]
+#[ORM\UniqueConstraint(
+	name: 'UK_ROUND_NAME',
+	columns: ['name'],
+)]
 final class Round extends AbstractRound
 {
 	/** Name. */
-	/** Name. */
 	#[ORM\Column(
-		type: Types::STRING,
-		length: 255,
+		type: Types::TEXT,
 		nullable: false,
 	)]
 	private string $name;

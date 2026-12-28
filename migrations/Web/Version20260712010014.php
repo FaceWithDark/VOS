@@ -13,7 +13,6 @@ use Doctrine\Migrations\AbstractMigration;
 
 
 /// --- Type hint namespaces --- ///
-use function sprintf;
 
 
 /// --- Internal namespaces --- ///
@@ -22,71 +21,40 @@ use function sprintf;
 // @mago-format-ignore-end
 final class Version20260712010014 extends AbstractMigration
 {
-	/** Name. */
-	private string $name = 'VOS';
 	/** Schema. */
-	private string $schema = '';
-	/** Comment. */
-	private string $comment = '';
-	/** Statement. */
-	private string $statement = '';
-
-	/** Initialises the instance. */
-	public function __construct()
-	{
-		$this->schema = sprintf(
-			'%s_CATALOG',
-			$this->name,
-		);
-		$this->comment = sprintf(
-			'storing roles definition that ARE NOT belong to any registered tournaments under %s org.',
-			$this->name,
-		);
-	}
+	private string $schema = 'vos_catalog';
 
 	/** Reverts the migration. */
 	public function down(Schema $schema): void
 	{
-		$this->statement = <<<SQL
+		$this->addSql(sql: <<<SQL
 			DROP TABLE IF EXISTS {$this->schema}.roles CASCADE;
-			SQL;
-
-		$this->addSql(sql: $this->statement);
+			SQL);
 	}
 
 	/** Describes the migration. */
 	public function getDescription(): string
 	{
-		return sprintf(
-			'Create `roles` table for roles that are not tight to any registered tournaments under %s org.',
-			$this->name,
-		);
+		return 'Create the roles table for roles that are not tied to any registered tournaments.';
 	}
 
 	/** Applies the migration. */
 	public function up(Schema $schema): void
 	{
-		// This table need to be created first
-		$this->statement = <<<SQL
+		$this->addSql(sql: <<<SQL
 			CREATE TABLE IF NOT EXISTS {$this->schema}.roles (
-				id INTEGER GENERATED ALWAYS AS IDENTITY NOT NULL,
-				name VARCHAR(255) NOT NULL DEFAULT 'user',
+				id INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY,
+				name TEXT NOT NULL DEFAULT 'User',
 				description TEXT DEFAULT NULL,
-				create_on TIMESTAMP(0) WITH TIME ZONE NOT NULL,
-				CONSTRAINT PK_ROLE_ID PRIMARY KEY (id)
+				status BOOLEAN NOT NULL DEFAULT TRUE,
+				create_on TIMESTAMP(0) WITH TIME ZONE NOT NULL DEFAULT NOW(),
+				update_on TIMESTAMP(0) WITH TIME ZONE DEFAULT NULL,
+				CONSTRAINT PK_ROLE_ID PRIMARY KEY (id),
+				CONSTRAINT UK_ROLE_NAME UNIQUE (name)
 			);
-			SQL;
-
-		$this->addSql(sql: $this->statement);
-
-		// Then we can add comment on it since it's existed now
-		$this->statement = <<<SQL
-			COMMENT ON TABLE
-				{$this->schema}.roles
-			IS
-				'{$this->comment}'
-			SQL;
-
-		$this->addSql(sql: $this->statement);
+			SQL);
+		$this->addSql(sql: <<<SQL
+			COMMENT ON TABLE {$this->schema}.roles IS 'storing roles definition that ARE NOT belong to any registered tournaments under VOS org.'
+			SQL);
 	}
 }

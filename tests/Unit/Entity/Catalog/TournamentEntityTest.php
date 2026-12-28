@@ -24,13 +24,19 @@ use App\Entity\Catalog\TournamentEntity;
 #[CoversClass(TournamentEntity::class)]
 class TournamentEntityTest extends TestCase
 {
-	/** Covers: test defaults description to null. */
+	/**
+	 * Covers: test defaults description to null.
+	 * @mago-expect lint:literal-named-argument(1)
+	 */
 	#[Test]
 	public function testDefaultsDescriptionToNull(): void
 	{
 		$entity = new TournamentEntity();
 
 		self::assertNull($entity->getDescription());
+		self::assertSame('internal', $entity->getTenantMode());
+		self::assertTrue($entity->getStatus());
+		self::assertNull($entity->getUpdateOn());
 	}
 
 	/**
@@ -110,6 +116,25 @@ class TournamentEntityTest extends TestCase
 		self::assertSame(
 			'VOT88',
 			$entity->getName(),
+		);
+	}
+
+	/**
+	 * Covers: test set tenant mode is fluent and stores value.
+	 * @mago-expect lint:literal-named-argument(1)
+	 */
+	#[Test]
+	public function testSetTenantModeIsFluentAndStoresValue(): void
+	{
+		$entity = new TournamentEntity();
+
+		self::assertSame(
+			$entity,
+			$entity->setTenantMode(tenantMode: 'external'),
+		);
+		self::assertSame(
+			'external',
+			$entity->getTenantMode(),
 		);
 	}
 }

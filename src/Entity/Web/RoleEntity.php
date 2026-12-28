@@ -29,13 +29,17 @@ use App\Repository\Web\RoleRepository;
 	schema: 'vos_catalog',
 	options: ['comment' => 'storing roles definition that ARE NOT belong to any registered tournaments under VOS org.'],
 )]
+#[ORM\UniqueConstraint(
+	name: 'UK_ROLE_NAME',
+	columns: ['name'],
+)]
 final class RoleEntity extends RoleAbstract
 {
 	/** Name. */
 	#[ORM\Column(
-		type: Types::STRING,
-		length: 255,
+		type: Types::TEXT,
 		nullable: false,
+		options: ['default' => 'User'],
 	)]
 	private string $name = 'User';
 
