@@ -1,6 +1,6 @@
 # VOS Multitenancy Test Guide
 
-Multitenancy tests live under `tests/Multitenancy`. They use the real test database to verify the schema-per-tenant layout, catalog and tenant fixtures, `search_path`-based entity resolution, request host resolution through the tenant resolver, and the OpenAPI server list exposed on `/api`.
+Multitenancy tests live under `tests/Multitenancy`. They use the real test database to verify the schema-per-tenant layout, catalog and tenant fixtures, `search_path`-based entity resolution, request host resolution through the tenant resolver, tenant fixtures loading in internal and external modes, and the OpenAPI server list exposed on `/api`.
 
 ---
 
@@ -20,7 +20,9 @@ php bin/console doctrine:fixtures:load --append --env=test --no-interaction
 composer test:multitenancy
 ```
 
-The suite seeds the tenant it needs through `tenant:fixtures:load --tenant=vot6`.
+The suite seeds the tenant it needs through `tenant:fixtures:load --mode=internal --tenant=vot6 --group=vot`.
+
+`TenantFixturesLoadTest` runs `tenant:fixtures:load --mode=external --tenant=... --group=...` against the test database, creating and then dropping a temporary `igts_catalog` schema and its `IGTS25`/`IGTS26` registrations, including description updates, required-option errors, and mode validation. `SchemaAdaptationTest` covers internal fixture loading, the `vot_catalog`/`vtc_catalog` mirroring of matching `vos_catalog` rows, and command validation. `TenantResolutionTest` also covers resolution of an active external tournament using the primary application user.
 
 ---
 

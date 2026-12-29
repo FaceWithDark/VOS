@@ -97,7 +97,7 @@ final readonly class TenantResolverListener
 			);
 		}
 
-		$tournament = $this->repository->findActiveInternalForSubdomain(subdomain: $subdomain);
+		$tournament = $this->repository->findActiveForSubdomain(subdomain: $subdomain);
 		if ($tournament === null) {
 			throw new NotFoundHttpException(
 				message: sprintf(

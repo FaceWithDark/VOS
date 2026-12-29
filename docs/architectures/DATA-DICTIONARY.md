@@ -2,8 +2,8 @@
 
 ## Schema layout
 
-- Catalog schemas: `vos_catalog`, `vot_catalog`, `vtc_catalog`.
-- Tenant schemas: `vot1_tenant`, `vot2_tenant`, `vot3_tenant`, `vot4_tenant`, `vot5_tenant`, `vot5_5_tenant`, `vot6_tenant`, `vtc1_tenant`, `vtc2_tenant`, `vtc3_tenant`.
+- Catalog schemas: `vos_catalog`, `vot_catalog`, `vtc_catalog`, plus external group catalogs named `<group>_catalog` (for example `igts_catalog`) created by `tenant:fixtures:load --mode=external`; group catalogs mirror the parent-catalog `tournaments` table, and rows use the same format as `vos_catalog.tournaments`. The Catalog migration flow seeds the existing VOT/VTC rows into `vot_catalog` and `vtc_catalog`.
+- Tenant schemas: `vot1_tenant`, `vot2_tenant`, `vot3_tenant`, `vot4_tenant`, `vot5_tenant`, `vot5_5_tenant`, `vot6_tenant`, `vtc1_tenant`, `vtc2_tenant`, `vtc3_tenant`, plus external `<tenant>_tenant` schemas managed by their external team.
 - Every tenant schema mirrors the tables documented below for `vot6_tenant`.
 - Tenant entity mappings are unqualified; the connection's `search_path` selects the tenant schema.
 
