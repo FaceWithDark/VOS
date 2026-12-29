@@ -6,7 +6,7 @@ http:
       # NOTE:
       # We leverages our registered domain to minimal the amount of modify
       # needed when setting up on the production server.
-      rule: "Host(`dev.vososu.site`) || HostRegexp(`^[a-z]+\\.dev\\.vososu\\.site$`)"
+      rule: "Host(`vososu.site`) || Host(`dev.vososu.site`) || HostRegexp(`^[a-z0-9_.-]+\\.(dev\\.)?vososu\\.site$`)"
       service: vos-symfony-service
       # NOTE:
       # Refer to our Domain Specificity guideline for more details

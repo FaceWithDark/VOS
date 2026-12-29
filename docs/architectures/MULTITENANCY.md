@@ -10,15 +10,11 @@ Phase 1 (schema adaptation and Doctrine synchronisation) is implemented.
 - **Tenant entity mappings** (`App\Entity\Tourney\*`) leave the schema unset so PostgreSQL resolves tables through the connection's `search_path`.
 - **Doctrine schema commands:** `schema_filter` excludes tenant and parent-catalog schemas from global schema commands; `schema_ignore_classes` excludes the unqualified tenant entities. Global `doctrine:schema:update` only compares the catalog entities.
 - **Fixtures:** `doctrine:fixtures:load` seeds the catalog schemas only. Tenant defaults are loaded through `tenant:fixtures:load --tenant=<name>`, which sets the connection's `search_path`, loads the tenant roles, and restores `public` afterwards.
+- **Request resolution:** a `kernel.request` listener at priority `4096` resolves active `internal` tournaments from `vos_catalog.tournaments` for main requests on `*.vososu.site` and `*.dev.vososu.site`. Matching is case-insensitive and treats `.` and `_` subdomain variants alike (so `vot5.5` and `vot5_5` resolve `VOT5.5`). The resolved `TournamentEntity` and schema name (for example `vot6_tenant`) live in `TenantContext`; unknown, inactive, and external tenants return 404, while base hosts (`vososu.site`, `dev.vososu.site`), `localhost`, and other hosts keep the global behaviour.
+- **Search path:** after resolving, the listener runs `SET search_path TO "<tenant_schema>"` so unqualified tenant queries use only that schema; base/global requests reset an open connection to `public`. A Doctrine DBAL middleware reapplies the context schema on every physical connect/reconnect, and `TenantContext` is reset between requests.
 - **Database schema reference:** see [DATA-DICTIONARY.md](./DATA-DICTIONARY.md).
 
 ## Planned phases
-
-### Phase 2: Tenant resolver service (internal tenants)
-
-- Add a request-scoped `TenantContext` holding the resolved schema name (for example `vot6_tenant`) and tournament metadata.
-- Add a `kernel.request` listener that extracts the subdomain from `Host`, validates the tenant against `vos_catalog.tournaments`, and populates the context.
-- Override the Doctrine connection so `search_path` is set as soon as the connection is established, using the resolved tenant schema.
 
 ### Phase 3: OpenAPI server block handling
 
@@ -34,4 +30,4 @@ Phase 1 (schema adaptation and Doctrine synchronisation) is implemented.
 
 ## Testing guidance
 
-Tenant isolation tests should live under `tests/Integration/` (or a dedicated `tests/Multitenancy/` directory) and verify `search_path` switching and cross-tenant query failures.
+Tenant isolation tests live under `tests/Multitenancy/`. `TenantResolutionTest` drives real HTTP requests through the kernel and verifies host resolution, `search_path` switching, tenant isolation, 404s, base-host fallback, and reconnects.
