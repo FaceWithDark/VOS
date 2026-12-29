@@ -10,7 +10,7 @@ doctrine:
     dbname: "%env(DB_NAME)%"
     server_version: "%env(DB_SERVER_VERSION)%"
     charset: "%env(DB_CHARSET)%"
-    schema_filter: '~^(?!vot|vtc)(?!.*messenger_messages$)~'
+    schema_filter: '~^(?:vos_catalog\.(?!messenger_messages$)|(?!.*\.))~'
 
     profiling_collect_backtrace: "%kernel.debug%"
 

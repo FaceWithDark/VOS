@@ -36,8 +36,8 @@ class TournamentRepository extends ServiceEntityRepository
 		);
 	}
 
-	/** Finds an active internal tournament by its subdomain name. */
-	public function findActiveInternalForSubdomain(string $subdomain): ?TournamentEntity
+	/** Finds an active tournament by its subdomain name. */
+	public function findActiveForSubdomain(string $subdomain): ?TournamentEntity
 	{
 		$normalised = strtolower($subdomain);
 		$candidates = [$normalised];
@@ -57,17 +57,12 @@ class TournamentRepository extends ServiceEntityRepository
 		$statusCondition = <<<SQL
 			tournament.status = :status
 			SQL;
-		$tenantModeCondition = <<<SQL
-			tournament.tenantMode = :tenantMode
-			SQL;
 
 		$result = $this->createQueryBuilder(alias: 'tournament')
 			->andWhere($nameCondition)
 			->andWhere($statusCondition)
-			->andWhere($tenantModeCondition)
 			->setParameter(key: 'names', value: $candidates)
 			->setParameter(key: 'status', value: true)
-			->setParameter(key: 'tenantMode', value: 'internal')
 			->setMaxResults(maxResults: 1)
 			->getQuery()
 			->getOneOrNullResult();
