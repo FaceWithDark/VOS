@@ -140,6 +140,40 @@ class SchemaAdaptationTest extends KernelTestCase
 	}
 
 	/**
+	 * Covers: parent catalogs mirror the vos_catalog tournament rows.
+	 */
+	#[Test]
+	public function parentCatalogsMirrorVosTournaments(): void
+	{
+		self::bootKernel();
+		[$connection] = $this->getDoctrineServices();
+
+		$prefixes = [
+			'vot_catalog' => 'VOT%',
+			'vtc_catalog' => 'VTC%',
+		];
+		foreach ($prefixes as $schema => $prefix) {
+			$expected = $connection->fetchAllAssociative(
+				query: <<<SQL
+					SELECT name, description, status::text AS status
+					FROM vos_catalog.tournaments
+					WHERE name LIKE :prefix
+					ORDER BY name
+					SQL,
+				params: ['prefix' => $prefix],
+			);
+			$actual = $connection->fetchAllAssociative(
+				query: <<<SQL
+					SELECT name, description, status::text AS status
+					FROM {$schema}.tournaments
+					ORDER BY name
+					SQL,
+			);
+			self::assertSame($expected, $actual);
+		}
+	}
+
+	/**
 	 * Covers: tenant fixture command loads roles and honours search_path.
 	 * @mago-expect lint:literal-named-argument(5)
 	 */
@@ -150,7 +184,11 @@ class SchemaAdaptationTest extends KernelTestCase
 		$application = new Application(kernel: $kernel);
 		$tester      = new CommandTester(command: $application->find(name: 'tenant:fixtures:load'));
 
-		$exitCode = $tester->execute(input: ['--tenant' => 'vot6']);
+		$exitCode = $tester->execute(input: [
+			'--mode'   => 'internal',
+			'--tenant' => 'vot6',
+			'--group'  => 'vot',
+		]);
 
 		self::assertSame(Command::SUCCESS, $exitCode);
 		self::assertStringContainsString('vot6_tenant', $tester->getDisplay());
@@ -225,7 +263,11 @@ class SchemaAdaptationTest extends KernelTestCase
 		$application = new Application(kernel: $kernel);
 		$tester      = new CommandTester(command: $application->find(name: 'tenant:fixtures:load'));
 
-		$exitCode = $tester->execute(input: ['--tenant' => 'doesnotexist']);
+		$exitCode = $tester->execute(input: [
+			'--mode'   => 'internal',
+			'--tenant' => 'doesnotexist',
+			'--group'  => 'vot',
+		]);
 
 		self::assertSame(Command::FAILURE, $exitCode);
 		self::assertStringContainsString('doesnotexist_tenant', $tester->getDisplay());

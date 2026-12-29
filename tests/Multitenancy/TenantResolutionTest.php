@@ -18,6 +18,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /// --- Type hint namespaces --- ///
 use function ctype_digit;
+use function getenv;
 use function is_int;
 use function is_string;
 
@@ -40,11 +41,55 @@ final class TenantResolutionTest extends WebTestCase
 	private const MARKER_ROLE = 'TenantResolutionMarker';
 
 	/**
-	 * Covers: inactive and external tournaments return 404.
-	 * @mago-expect lint:literal-named-argument(2)
+	 * Covers: an active external tournament resolves with the primary user and tenant search_path.
+	 * @mago-expect lint:literal-named-argument
 	 */
 	#[Test]
-	public function inactiveAndExternalSubdomainsReturnNotFound(): void
+	public function activeExternalTenantResolvesWithPrimaryUser(): void
+	{
+		$client = static::createClient();
+		$client->disableReboot();
+		$connection = $this->getConnection();
+
+		try {
+			$connection->executeStatement(
+				sql: <<<SQL
+					UPDATE vos_catalog.tournaments
+					SET status = TRUE, tenant_mode = 'external'
+					WHERE name = 'VOT6'
+					SQL,
+			);
+			$this->getEntityManager()->clear();
+
+			$client->request(method: 'GET', uri: 'http://vot6.vososu.site/home');
+			self::assertResponseIsSuccessful();
+			self::assertSame('vot6_tenant', $this->getContext()->getSchemaName());
+			self::assertSame('external', $this->getContext()->getTournament()?->getTenantMode());
+			self::assertSame('vot6_tenant', $this->currentSearchPath(connection: $connection));
+			self::assertSame($this->primaryUser(), $this->fetchCurrentUser(connection: $connection));
+		} finally {
+			$connection->executeStatement(
+				sql: <<<SQL
+					UPDATE vos_catalog.tournaments
+					SET status = TRUE, tenant_mode = 'internal'
+					WHERE name = 'VOT6'
+					SQL,
+			);
+			$connection->executeStatement(
+				sql: <<<SQL
+					SET search_path TO public
+					SQL,
+			);
+			$this->getEntityManager()->clear();
+		}
+	}
+
+	/**
+	 * Covers: inactive tournaments return 404.
+	 * @mago-expect lint:literal-named-argument(1)
+	 */
+	#[Test]
+	public function inactiveSubdomainsReturnNotFound(): void
 	{
 		$client = static::createClient();
 		$client->disableReboot();
@@ -55,25 +100,6 @@ final class TenantResolutionTest extends WebTestCase
 				sql: <<<SQL
 					UPDATE vos_catalog.tournaments
 					SET status = FALSE
-					WHERE name = 'VOT6'
-					SQL,
-			);
-			$this->getEntityManager()->clear();
-
-			$client->request(method: 'GET', uri: 'http://vot6.vososu.site/home');
-			self::assertResponseStatusCodeSame(404);
-			self::assertNull($this->getContext()->getSchemaName());
-
-			$connection->executeStatement(
-				sql: <<<SQL
-					UPDATE vos_catalog.tournaments
-					SET status = TRUE WHERE name = 'VOT6'
-					SQL,
-			);
-			$connection->executeStatement(
-				sql: <<<SQL
-					UPDATE vos_catalog.tournaments
-					SET tenant_mode = 'external'
 					WHERE name = 'VOT6'
 					SQL,
 			);
@@ -230,6 +256,22 @@ final class TenantResolutionTest extends WebTestCase
 		return $value;
 	}
 
+	/** Fetches the current database user. */
+	private function fetchCurrentUser(Connection $connection): string
+	{
+		$value = $connection->fetchOne(
+			query: <<<SQL
+				SELECT current_user
+				SQL,
+		);
+
+		if (!is_string($value)) {
+			throw new RuntimeException(message: 'Expected a string database user.');
+		}
+
+		return $value;
+	}
+
 	/** Fetches the default DBAL connection. */
 	private function getConnection(): Connection
 	{
@@ -255,6 +297,17 @@ final class TenantResolutionTest extends WebTestCase
 		self::assertInstanceOf(EntityManagerInterface::class, $manager);
 
 		return $manager;
+	}
+
+	/** Reads the primary application database user. */
+	private function primaryUser(): string
+	{
+		$value = $_ENV['DB_USER'] ?? $_SERVER['DB_USER'] ?? getenv(name: 'DB_USER');
+		if (!is_string($value) || $value === '') {
+			return 'vos';
+		}
+
+		return $value;
 	}
 
 	/** Removes the marker role from the tested tenant schemas. */
