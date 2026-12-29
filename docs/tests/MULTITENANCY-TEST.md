@@ -1,6 +1,6 @@
 # VOS Multitenancy Test Guide
 
-Multitenancy tests live under `tests/Multitenancy`. They use the real test database to verify the schema-per-tenant layout, catalog and tenant fixtures, and `search_path`-based entity resolution.
+Multitenancy tests live under `tests/Multitenancy`. They use the real test database to verify the schema-per-tenant layout, catalog and tenant fixtures, `search_path`-based entity resolution, and request host resolution through the tenant resolver.
 
 ---
 
