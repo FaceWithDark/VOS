@@ -14,11 +14,37 @@
 	<link rel="manifest" href="{{ asset(path: 'favicons/site.webmanifest') }}" />
 {% endblock %}
 
-{#
- # TODO:
- # API page `<title>` tag will be populated dynamically based on the subdomain
- # that users/admins are in at the moment
- #}
 {% block title %}
-	<title>VOS | API Platform</title>
+	<title>{{ tenant_context.tournament ? tenant_context.tournament.name : 'VOS' }} | API Platform</title>
+{% endblock %}
+
+{% block javascript %}
+	{{ parent() }}
+
+	<script>
+		(() => {
+			const rewriteServerLabels = () => {
+				const select = document.getElementById('servers');
+				const servers = window.swaggerData?.spec?.servers ?? [];
+
+				if (!select || select.options.length !== servers.length) {
+					return;
+				}
+
+				servers.forEach((server, index) => {
+					const option = select.options[index];
+					const label = server.description || server.url;
+
+					if (option.textContent !== label) {
+						option.textContent = label;
+					}
+				});
+			};
+
+			const root = document.getElementById('swagger-ui') ?? document.documentElement;
+			const observer = new MutationObserver(rewriteServerLabels);
+			observer.observe(root, { childList: true, subtree: true, characterData: true });
+			window.addEventListener('load', rewriteServerLabels);
+		})();
+	</script>
 {% endblock %}
